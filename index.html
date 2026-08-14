@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hikkaduwa Trip &mdash; Budget Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Work+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ocean-deep:#0A2E36;
+    --ocean-mid:#123E48;
+    --ocean-card:#16495533;
+    --sand:#E4D9BE;
+    --sand-dim:#B8AC8C;
+    --sun:#F2B705;
+    --sun-dim:#7A6008;
+    --coral:#F2545B;
+    --coral-dim:#7A1418;
+    --foam:#F4F1E6;
+    --muted:#7FA8AC;
+    --line:#2A5762;
+    --radius:14px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--ocean-deep);
+    color:var(--foam);
+    font-family:'Work Sans',sans-serif;
+    min-height:100vh;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:960px;margin:0 auto;padding:0 0 4rem;}
+
+  /* ---------- HERO TICKET ---------- */
+  .ticket{
+    position:relative;
+    background:linear-gradient(180deg,#0D343D,#0A2E36);
+    padding:2.2rem 1.75rem 1.75rem;
+    border-bottom:2px dashed var(--sand-dim);
+    overflow:visible;
+  }
+  .ticket::before,.ticket::after{
+    content:"";
+    position:absolute;
+    bottom:-14px;
+    width:28px;height:28px;
+    background:var(--ocean-deep);
+    border-radius:50%;
+  }
+  .ticket::before{left:-14px;}
+  .ticket::after{right:-14px;}
+  .route{
+    display:flex;align-items:center;gap:.6rem;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12px;letter-spacing:.12em;text-transform:uppercase;
+    color:var(--muted);
+    margin-bottom:.6rem;
+  }
+  .route .dot{width:5px;height:5px;border-radius:50%;background:var(--sun);}
+  .route .rule{flex:1;border-top:1px dashed var(--line);}
+  h1.title{
+    font-family:'Fraunces',serif;
+    font-weight:600;
+    font-size:clamp(28px,6vw,42px);
+    margin:0 0 .35rem;
+    color:var(--foam);
+    letter-spacing:-.01em;
+  }
+  .sub{
+    font-size:14px;color:var(--sand-dim);
+    margin:0 0 1.4rem;
+  }
+  .stub-row{
+    display:flex;flex-wrap:wrap;gap:1.6rem;
+    align-items:flex-end;
+  }
+  .stub-field{display:flex;flex-direction:column;gap:.35rem;}
+  .stub-field label{
+    font-size:11px;text-transform:uppercase;letter-spacing:.1em;
+    color:var(--muted);font-weight:500;
+  }
+  .stepper{
+    display:flex;align-items:center;gap:0;
+    border:1px solid var(--line);border-radius:10px;overflow:hidden;
+  }
+  .stepper button{
+    width:34px;height:34px;
+    background:var(--ocean-mid);border:none;color:var(--sun);
+    font-size:18px;cursor:pointer;font-family:'IBM Plex Mono',monospace;
+  }
+  .stepper button:hover{background:#1C5A66;}
+  .stepper button:disabled{color:var(--muted);cursor:not-allowed;}
+  .stepper span{
+    width:38px;text-align:center;font-family:'IBM Plex Mono',monospace;
+    font-size:16px;font-weight:500;
+  }
+  .currency-select{
+    background:var(--ocean-mid);color:var(--foam);
+    border:1px solid var(--line);border-radius:10px;
+    padding:.5rem .7rem;font-family:'IBM Plex Mono',monospace;font-size:14px;
+  }
+
+  /* ---------- SECTION HEADERS ---------- */
+  .section{padding:1.75rem 1.75rem 0;}
+  .section-head{
+    display:flex;align-items:baseline;justify-content:space-between;
+    margin-bottom:1rem;
+  }
+  .section-head h2{
+    font-family:'Fraunces',serif;font-weight:600;font-size:20px;margin:0;
+    color:var(--foam);
+  }
+  .section-head .count{
+    font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--muted);
+  }
+
+  /* ---------- MEMBERS ---------- */
+  .members{display:flex;flex-wrap:wrap;gap:.6rem;}
+  .member-chip{
+    display:flex;align-items:center;gap:.5rem;
+    background:var(--ocean-mid);border:1px solid var(--line);
+    border-radius:100px;padding:.35rem .5rem .35rem .9rem;
+  }
+  .member-chip input{
+    background:transparent;border:none;color:var(--foam);
+    font-family:'Work Sans',sans-serif;font-size:13px;font-weight:500;
+    width:82px;outline:none;
+  }
+  .member-chip button{
+    background:none;border:none;color:var(--coral);
+    font-size:15px;line-height:1;cursor:pointer;
+    width:20px;height:20px;border-radius:50%;
+  }
+  .member-chip button:hover{background:var(--coral-dim);}
+  .add-member{
+    display:flex;align-items:center;gap:.35rem;
+    background:transparent;border:1px dashed var(--line);
+    color:var(--sun);border-radius:100px;padding:.4rem 1rem;
+    font-size:13px;font-family:'Work Sans',sans-serif;font-weight:500;
+    cursor:pointer;
+  }
+  .add-member:hover{border-color:var(--sun);}
+  .add-member:disabled{opacity:.4;cursor:not-allowed;}
+  .member-hint{font-size:12px;color:var(--muted);margin-top:.6rem;}
+
+  /* ---------- FORM ---------- */
+  .form-card{
+    background:var(--ocean-mid);border:1px solid var(--line);
+    border-radius:var(--radius);padding:1.25rem;
+  }
+  .form-grid{
+    display:grid;
+    grid-template-columns:1.3fr 1fr 1fr 1fr auto;
+    gap:.75rem;align-items:end;
+  }
+  .field{display:flex;flex-direction:column;gap:.4rem;min-width:0;}
+  .field label{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:500;}
+  .field input,.field select{
+    background:var(--ocean-deep);border:1px solid var(--line);
+    color:var(--foam);border-radius:8px;padding:.55rem .6rem;
+    font-family:'Work Sans',sans-serif;font-size:14px;width:100%;
+  }
+  .field input::placeholder{color:#5A7E83;}
+  .field input:focus,.field select:focus,.field select{outline:none;}
+  .field input:focus,.field select:focus{border-color:var(--sun);}
+  .amt-wrap{position:relative;}
+  .amt-wrap span{
+    position:absolute;left:.6rem;top:50%;transform:translateY(-50%);
+    font-size:13px;color:var(--muted);font-family:'IBM Plex Mono',monospace;
+  }
+  .amt-wrap input{padding-left:2rem;font-family:'IBM Plex Mono',monospace;}
+  .add-btn{
+    background:var(--sun);color:#3A2C02;border:none;border-radius:8px;
+    padding:.6rem 1.1rem;font-weight:600;font-size:14px;cursor:pointer;
+    font-family:'Work Sans',sans-serif;white-space:nowrap;height:37px;
+  }
+  .add-btn:hover{background:#FFCA33;}
+  .form-error{color:var(--coral);font-size:12px;margin-top:.6rem;min-height:14px;}
+
+  /* ---------- EXPENSE LIST ---------- */
+  .cat-group{margin-bottom:1.1rem;}
+  .cat-head{
+    display:flex;justify-content:space-between;align-items:center;
+    font-family:'IBM Plex Mono',monospace;font-size:12px;
+    text-transform:uppercase;letter-spacing:.08em;color:var(--muted);
+    padding:0 .2rem .5rem;
+  }
+  .cat-head .cat-sub{color:var(--sand-dim);}
+  .expense-row{
+    display:flex;align-items:center;gap:.75rem;
+    background:var(--ocean-mid);border:1px solid var(--line);
+    border-radius:10px;padding:.65rem .9rem;margin-bottom:.5rem;
+  }
+  .expense-row .info{flex:1;min-width:0;}
+  .expense-row .desc{font-size:14px;font-weight:500;color:var(--foam);
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .expense-row .meta{font-size:12px;color:var(--muted);margin-top:.15rem;}
+  .expense-row .amt{
+    font-family:'IBM Plex Mono',monospace;font-size:14px;font-weight:500;
+    color:var(--sun);white-space:nowrap;
+  }
+  .expense-row .del{
+    background:none;border:none;color:var(--coral);cursor:pointer;
+    font-size:15px;width:26px;height:26px;border-radius:6px;flex-shrink:0;
+  }
+  .expense-row .del:hover{background:var(--coral-dim);}
+  .empty-state{
+    text-align:center;padding:2rem 1rem;color:var(--muted);font-size:14px;
+    border:1px dashed var(--line);border-radius:var(--radius);
+  }
+
+  /* ---------- SUMMARY STUB ---------- */
+  .summary-stub{
+    position:relative;margin:2rem 1.75rem 0;
+    background:var(--ocean-mid);border:1px solid var(--line);
+    border-top:2px dashed var(--sand-dim);
+    border-radius:var(--radius);padding:1.5rem;
+  }
+  .summary-top{display:flex;flex-wrap:wrap;gap:1.5rem;margin-bottom:1.2rem;}
+  .metric{flex:1;min-width:140px;}
+  .metric .label{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:.3rem;}
+  .metric .value{font-family:'IBM Plex Mono',monospace;font-size:26px;font-weight:600;color:var(--foam);}
+  .metric.accent .value{color:var(--sun);}
+  .bar-list{display:flex;flex-direction:column;gap:.55rem;margin-top:.4rem;}
+  .bar-row{display:flex;align-items:center;gap:.7rem;font-size:12px;}
+  .bar-row .bname{width:80px;flex-shrink:0;color:var(--sand-dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .bar-track{flex:1;height:8px;background:var(--ocean-deep);border-radius:100px;overflow:hidden;}
+  .bar-fill{height:100%;background:var(--muted);border-radius:100px;}
+  .bar-amt{width:78px;text-align:right;font-family:'IBM Plex Mono',monospace;color:var(--foam);flex-shrink:0;}
+
+  .settle-list{display:flex;flex-direction:column;gap:.45rem;margin-top:.6rem;}
+  .settle-row{
+    display:flex;justify-content:space-between;align-items:center;
+    font-size:13px;padding:.5rem .1rem;border-bottom:1px solid var(--line);
+  }
+  .settle-row:last-child{border-bottom:none;}
+  .settle-row .who{color:var(--foam);font-weight:500;}
+  .settle-row .paid{color:var(--muted);font-family:'IBM Plex Mono',monospace;font-size:12px;}
+  .settle-row .diff{font-family:'IBM Plex Mono',monospace;font-weight:500;}
+  .diff.owe{color:var(--coral);}
+  .diff.get{color:#6FCF97;}
+  .diff.even{color:var(--muted);}
+
+  .reset-row{display:flex;justify-content:flex-end;margin:1.5rem 1.75rem 0;}
+  .reset-btn{
+    background:none;border:1px solid var(--line);color:var(--muted);
+    border-radius:8px;padding:.5rem .9rem;font-size:12px;cursor:pointer;
+    font-family:'Work Sans',sans-serif;
+  }
+  .reset-btn:hover{border-color:var(--coral);color:var(--coral);}
+
+  .share-note{
+    font-size:12px;color:var(--muted);text-align:center;
+    padding:1rem 1.75rem 0;line-height:1.6;
+  }
+
+  @media (max-width:640px){
+    .form-grid{grid-template-columns:1fr 1fr;}
+    .add-btn{grid-column:1/-1;}
+    .summary-top{gap:1rem;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="ticket">
+    <div class="route">
+      <span>Colombo</span><span class="dot"></span><div class="rule"></div><span class="dot"></span><span>Hikkaduwa</span>
+    </div>
+    <h1 class="title">Weekend trip budget</h1>
+    <p class="sub">Sat 2:00 PM check-in &middot; BBQ dinner Sat &middot; breakfast Sun &middot; by bus</p>
+    <div class="stub-row">
+      <div class="stub-field">
+        <label>Travellers</label>
+        <div class="stepper">
+          <button id="memMinus" aria-label="Decrease members">&minus;</button>
+          <span id="memCount">6</span>
+          <button id="memPlus" aria-label="Increase members">+</button>
+        </div>
+      </div>
+      <div class="stub-field">
+        <label>Currency</label>
+        <select id="currencySel" class="currency-select">
+          <option value="LKR" selected>LKR (Rs)</option>
+          <option value="USD">USD ($)</option>
+          <option value="EUR">EUR (&euro;)</option>
+          <option value="GBP">GBP (&pound;)</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-head">
+      <h2>Who's coming</h2>
+      <span class="count" id="memberCountLabel">6 people</span>
+    </div>
+    <div class="members" id="membersList"></div>
+    <p class="member-hint">Tap a name to rename it. Group can be 6&ndash;8 people.</p>
+  </div>
+
+  <div class="section" style="margin-top:1.75rem;">
+    <div class="section-head"><h2>Add an expense</h2></div>
+    <div class="form-card">
+      <div class="form-grid">
+        <div class="field">
+          <label for="descInput">Description</label>
+          <input id="descInput" type="text" placeholder="Bus tickets, charcoal, prawns...">
+        </div>
+        <div class="field">
+          <label for="catInput">Category</label>
+          <select id="catInput">
+            <option>Transport</option>
+            <option>Accommodation</option>
+            <option>Lunch (Sat)</option>
+            <option>BBQ dinner</option>
+            <option>Breakfast (Sun)</option>
+            <option>Miscellaneous</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="amtInput">Amount</label>
+          <div class="amt-wrap">
+            <span id="amtPrefix">Rs</span>
+            <input id="amtInput" type="number" min="0" step="1" placeholder="0">
+          </div>
+        </div>
+        <div class="field">
+          <label for="paidInput">Paid by</label>
+          <select id="paidInput"></select>
+        </div>
+        <button class="add-btn" id="addExpenseBtn">Add expense</button>
+      </div>
+      <div class="form-error" id="formError"></div>
+    </div>
+  </div>
+
+  <div class="section" style="margin-top:1.75rem;">
+    <div class="section-head">
+      <h2>Expenses</h2>
+      <span class="count" id="expenseCountLabel">0 items</span>
+    </div>
+    <div id="expenseList"></div>
+  </div>
+
+  <div class="summary-stub">
+    <div class="summary-top">
+      <div class="metric accent">
+        <div class="label">Total spent</div>
+        <div class="value" id="totalValue">Rs 0</div>
+      </div>
+      <div class="metric">
+        <div class="label">Per person</div>
+        <div class="value" id="avgValue">Rs 0</div>
+      </div>
+    </div>
+
+    <div class="section-head" style="margin-bottom:.4rem;">
+      <h2 style="font-size:15px;">By category</h2>
+    </div>
+    <div class="bar-list" id="categoryBars"></div>
+
+    <div class="section-head" style="margin-top:1.3rem;margin-bottom:.2rem;">
+      <h2 style="font-size:15px;">Settle up</h2>
+    </div>
+    <div class="settle-list" id="settleList"></div>
+  </div>
+
+  <div class="reset-row">
+    <button class="reset-btn" id="resetBtn">Clear all data</button>
+  </div>
+
+  <p class="share-note">Shared with everyone who opens this tracker &mdash; anyone can add or remove an expense. Data is saved automatically.</p>
+
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+// ---- 1. PASTE YOUR FIREBASE CONFIG HERE ----
+// Get this from Firebase Console > Project settings > General > Your apps > SDK setup and config
+const firebaseConfig = {
+  apiKey: "AIzaSyBaeXdAEH31X3OTqhwB8_GQ1H4VrIjCyu8",
+  authDomain: "hikkaduwa-c9402.firebaseapp.com",
+  projectId: "hikkaduwa-c9402",
+  storageBucket: "hikkaduwa-c9402.firebasestorage.app",
+  messagingSenderId: "399455977211",
+  appId: "1:399455977211:web:ff6515138bd16b7e547a5e"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+const tripDocRef = doc(db, "trips", "hikkaduwa");
+
+(function(){
+  var CURRENCY_SYMBOLS = { LKR:'Rs', USD:'$', EUR:'\u20AC', GBP:'\u00A3' };
+  var DEFAULT_NAMES = ['Person 1','Person 2','Person 3','Person 4','Person 5','Person 6'];
+
+  var state = {
+    members: DEFAULT_NAMES.slice(),
+    currency: 'LKR',
+    expenses: []
+  };
+
+  var els = {
+    memMinus: document.getElementById('memMinus'),
+    memPlus: document.getElementById('memPlus'),
+    memCount: document.getElementById('memCount'),
+    memberCountLabel: document.getElementById('memberCountLabel'),
+    membersList: document.getElementById('membersList'),
+    currencySel: document.getElementById('currencySel'),
+    descInput: document.getElementById('descInput'),
+    catInput: document.getElementById('catInput'),
+    amtInput: document.getElementById('amtInput'),
+    amtPrefix: document.getElementById('amtPrefix'),
+    paidInput: document.getElementById('paidInput'),
+    addExpenseBtn: document.getElementById('addExpenseBtn'),
+    formError: document.getElementById('formError'),
+    expenseList: document.getElementById('expenseList'),
+    expenseCountLabel: document.getElementById('expenseCountLabel'),
+    totalValue: document.getElementById('totalValue'),
+    avgValue: document.getElementById('avgValue'),
+    categoryBars: document.getElementById('categoryBars'),
+    settleList: document.getElementById('settleList'),
+    resetBtn: document.getElementById('resetBtn')
+  };
+
+  function fmt(n){
+    n = Math.round((n + Number.EPSILON) * 100) / 100;
+    var sym = CURRENCY_SYMBOLS[state.currency] || '';
+    var body = n.toLocaleString(undefined, {minimumFractionDigits:0, maximumFractionDigits:2});
+    return sym + ' ' + body;
+  }
+
+  function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+
+  var suppressNextSnapshot = false;
+
+  async function save(){
+    try{
+      suppressNextSnapshot = true;
+      await setDoc(tripDocRef, state);
+    }catch(e){
+      console.error('save failed', e);
+      els.formError.textContent = 'Could not save — check your connection.';
+    }
+  }
+
+  function listen(){
+    onSnapshot(tripDocRef, function(snap){
+      if(suppressNextSnapshot){
+        suppressNextSnapshot = false;
+        return;
+      }
+      if(snap.exists()){
+        var data = snap.data();
+        if(data && Array.isArray(data.members) && data.members.length){
+          state = data;
+          render();
+        }
+      }
+    }, function(err){
+      console.error('listen failed', err);
+      els.formError.textContent = 'Could not connect to the database.';
+    });
+  }
+
+  async function ensureDoc(){
+    try{
+      var snap = await getDoc(tripDocRef);
+      if(snap.exists()){
+        var data = snap.data();
+        if(data && Array.isArray(data.members) && data.members.length){
+          state = data;
+        }
+      } else {
+        await setDoc(tripDocRef, state);
+      }
+    }catch(e){
+      console.error('init failed', e);
+      els.formError.textContent = 'Could not connect to the database.';
+    }
+    render();
+    listen();
+  }
+
+  function setMemberCount(n){
+    n = Math.max(6, Math.min(8, n));
+    var cur = state.members.length;
+    if(n > cur){
+      for(var i=cur; i<n; i++){ state.members.push('Person ' + (i+1)); }
+    } else if(n < cur){
+      var removedNames = state.members.slice(n);
+      state.members = state.members.slice(0, n);
+      state.expenses = state.expenses.filter(function(e){ return removedNames.indexOf(e.paidBy) === -1; });
+    }
+    save();
+    render();
+  }
+
+  function renderMembers(){
+    els.memCount.textContent = state.members.length;
+    els.memberCountLabel.textContent = state.members.length + ' people';
+    els.memMinus.disabled = state.members.length <= 6;
+    els.memPlus.disabled = state.members.length >= 8;
+
+    els.membersList.innerHTML = '';
+    state.members.forEach(function(name, idx){
+      var chip = document.createElement('div');
+      chip.className = 'member-chip';
+
+      var input = document.createElement('input');
+      input.type = 'text';
+      input.value = name;
+      input.maxLength = 20;
+      input.addEventListener('change', function(){
+        var oldName = state.members[idx];
+        var newName = input.value.trim() || ('Person ' + (idx+1));
+        state.members[idx] = newName;
+        state.expenses.forEach(function(e){ if(e.paidBy === oldName) e.paidBy = newName; });
+        save();
+        render();
+      });
+      chip.appendChild(input);
+
+      if(state.members.length > 6){
+        var delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.textContent = '\u00D7';
+        delBtn.setAttribute('aria-label','Remove ' + name);
+        delBtn.addEventListener('click', function(){
+          var removed = state.members[idx];
+          state.members.splice(idx,1);
+          state.expenses = state.expenses.filter(function(e){ return e.paidBy !== removed; });
+          save();
+          render();
+        });
+        chip.appendChild(delBtn);
+      }
+      els.membersList.appendChild(chip);
+    });
+
+    // paid-by select
+    var currentPaid = els.paidInput.value;
+    els.paidInput.innerHTML = '';
+    state.members.forEach(function(name){
+      var opt = document.createElement('option');
+      opt.value = name; opt.textContent = name;
+      els.paidInput.appendChild(opt);
+    });
+    if(state.members.indexOf(currentPaid) !== -1){ els.paidInput.value = currentPaid; }
+  }
+
+  function renderCurrency(){
+    els.currencySel.value = state.currency;
+    els.amtPrefix.textContent = CURRENCY_SYMBOLS[state.currency] || '';
+  }
+
+  function categoryList(){
+    var order = ['Transport','Accommodation','Lunch (Sat)','BBQ dinner','Breakfast (Sun)','Miscellaneous'];
+    var totals = {};
+    order.forEach(function(c){ totals[c] = 0; });
+    state.expenses.forEach(function(e){
+      totals[e.category] = (totals[e.category] || 0) + e.amount;
+    });
+    return order.map(function(c){ return {name:c, total: totals[c] || 0}; });
+  }
+
+  function renderExpenses(){
+    els.expenseCountLabel.textContent = state.expenses.length + (state.expenses.length === 1 ? ' item' : ' items');
+    els.expenseList.innerHTML = '';
+
+    if(state.expenses.length === 0){
+      var empty = document.createElement('div');
+      empty.className = 'empty-state';
+      empty.textContent = 'No expenses yet. Add the first one above.';
+      els.expenseList.appendChild(empty);
+      return;
+    }
+
+    var order = ['Transport','Accommodation','Lunch (Sat)','BBQ dinner','Breakfast (Sun)','Miscellaneous'];
+    order.forEach(function(cat){
+      var items = state.expenses.filter(function(e){ return e.category === cat; });
+      if(items.length === 0) return;
+      var group = document.createElement('div');
+      group.className = 'cat-group';
+
+      var subtotal = items.reduce(function(s,e){ return s + e.amount; }, 0);
+      var head = document.createElement('div');
+      head.className = 'cat-head';
+      head.innerHTML = '<span>' + cat + '</span><span class="cat-sub">' + fmt(subtotal) + '</span>';
+      group.appendChild(head);
+
+      items.slice().reverse().forEach(function(e){
+        var row = document.createElement('div');
+        row.className = 'expense-row';
+
+        var info = document.createElement('div');
+        info.className = 'info';
+        var desc = document.createElement('div');
+        desc.className = 'desc';
+        desc.textContent = e.desc;
+        var meta = document.createElement('div');
+        meta.className = 'meta';
+        meta.textContent = 'Paid by ' + e.paidBy;
+        info.appendChild(desc); info.appendChild(meta);
+
+        var amt = document.createElement('div');
+        amt.className = 'amt';
+        amt.textContent = fmt(e.amount);
+
+        var del = document.createElement('button');
+        del.className = 'del';
+        del.textContent = '\u00D7';
+        del.setAttribute('aria-label', 'Delete ' + e.desc);
+        del.addEventListener('click', function(){
+          state.expenses = state.expenses.filter(function(x){ return x.id !== e.id; });
+          save();
+          render();
+        });
+
+        row.appendChild(info);
+        row.appendChild(amt);
+        row.appendChild(del);
+        group.appendChild(row);
+      });
+
+      els.expenseList.appendChild(group);
+    });
+  }
+
+  function renderSummary(){
+    var total = state.expenses.reduce(function(s,e){ return s + e.amount; }, 0);
+    var n = state.members.length || 1;
+    var perPerson = total / n;
+
+    els.totalValue.textContent = fmt(total);
+    els.avgValue.textContent = fmt(perPerson);
+
+    var cats = categoryList();
+    var maxCat = Math.max.apply(null, cats.map(function(c){ return c.total; }).concat([1]));
+    els.categoryBars.innerHTML = '';
+    cats.forEach(function(c){
+      if(c.total === 0) return;
+      var row = document.createElement('div');
+      row.className = 'bar-row';
+      var pct = Math.round((c.total / maxCat) * 100);
+      row.innerHTML =
+        '<div class="bname">' + c.name + '</div>' +
+        '<div class="bar-track"><div class="bar-fill" style="width:' + pct + '%"></div></div>' +
+        '<div class="bar-amt">' + fmt(c.total) + '</div>';
+      els.categoryBars.appendChild(row);
+    });
+    if(els.categoryBars.children.length === 0){
+      els.categoryBars.innerHTML = '<div style="font-size:13px;color:var(--muted);">Nothing to show yet.</div>';
+    }
+
+    var paidByMember = {};
+    state.members.forEach(function(m){ paidByMember[m] = 0; });
+    state.expenses.forEach(function(e){
+      if(paidByMember.hasOwnProperty(e.paidBy)){
+        paidByMember[e.paidBy] += e.amount;
+      }
+    });
+
+    els.settleList.innerHTML = '';
+    state.members.forEach(function(m){
+      var paid = paidByMember[m] || 0;
+      var diff = perPerson - paid;
+      var row = document.createElement('div');
+      row.className = 'settle-row';
+      var diffLabel, diffClass;
+      if(Math.abs(diff) < 0.5){
+        diffLabel = 'Settled'; diffClass = 'even';
+      } else if(diff > 0){
+        diffLabel = 'Owes ' + fmt(diff); diffClass = 'owe';
+      } else {
+        diffLabel = 'Gets back ' + fmt(-diff); diffClass = 'get';
+      }
+      row.innerHTML =
+        '<span class="who">' + m + '</span>' +
+        '<span class="paid">paid ' + fmt(paid) + '</span>' +
+        '<span class="diff ' + diffClass + '">' + diffLabel + '</span>';
+      els.settleList.appendChild(row);
+    });
+  }
+
+  function render(){
+    renderMembers();
+    renderCurrency();
+    renderExpenses();
+    renderSummary();
+  }
+
+  els.memMinus.addEventListener('click', function(){ setMemberCount(state.members.length - 1); });
+  els.memPlus.addEventListener('click', function(){ setMemberCount(state.members.length + 1); });
+
+  els.currencySel.addEventListener('change', function(){
+    state.currency = els.currencySel.value;
+    save();
+    render();
+  });
+
+  els.addExpenseBtn.addEventListener('click', function(){
+    var desc = els.descInput.value.trim();
+    var amt = parseFloat(els.amtInput.value);
+    var cat = els.catInput.value;
+    var paidBy = els.paidInput.value;
+
+    if(!desc){
+      els.formError.textContent = 'Enter a description first.';
+      els.descInput.focus();
+      return;
+    }
+    if(!amt || amt <= 0 || isNaN(amt)){
+      els.formError.textContent = 'Enter an amount greater than 0.';
+      els.amtInput.focus();
+      return;
+    }
+    els.formError.textContent = '';
+
+    state.expenses.push({
+      id: uid(),
+      desc: desc,
+      category: cat,
+      amount: Math.round(amt * 100) / 100,
+      paidBy: paidBy
+    });
+    els.descInput.value = '';
+    els.amtInput.value = '';
+    els.descInput.focus();
+    save();
+    render();
+  });
+
+  els.descInput.addEventListener('keydown', function(e){ if(e.key === 'Enter') els.addExpenseBtn.click(); });
+  els.amtInput.addEventListener('keydown', function(e){ if(e.key === 'Enter') els.addExpenseBtn.click(); });
+
+  els.resetBtn.addEventListener('click', function(){
+    if(!confirm('Clear all expenses and reset members? This cannot be undone.')) return;
+    state = { members: DEFAULT_NAMES.slice(), currency: 'LKR', expenses: [] };
+    save();
+    render();
+  });
+
+  ensureDoc();
+})();
+</script>
+</body>
+</html>
